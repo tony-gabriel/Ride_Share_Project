@@ -50,7 +50,9 @@ import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.deaelum.android.lincride.Presentation.components.reuseables.HandleBar
+import com.deaelum.android.lincride.Presentation.components.reuseables.TopActionButton
 import com.deaelum.android.lincride.R
+import com.deaelum.android.lincride.domain.data.RideState
 import com.deaelum.android.lincride.ui.theme.LincRideTheme
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
@@ -119,6 +121,12 @@ fun MainScreen(modifier: Modifier = Modifier) {
                 )
             }
 
+            TopActionButton(
+                modifier = Modifier.align(Alignment.TopCenter),
+                rideState = RideState.OfferingRide,
+                onClick = {}
+            )
+
             BottomSheet(
                 destinationText = destination,
                 onDestinationChange = { destination = it },
@@ -142,7 +150,9 @@ fun BottomSheet(
         Surface(
             color = Color(0xFF29E892),
             shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
-            modifier = Modifier.fillMaxWidth().offset(y = (14).dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .offset(y = (14).dp)
         ) {
             Row(
                 modifier = Modifier.padding(16.dp),

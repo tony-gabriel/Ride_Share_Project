@@ -188,7 +188,7 @@ fun PassengerCard(passenger: Passenger) {
             .border(5.dp, Color(0xFF2196F3).copy(alpha = 0.4f))
     ) {
         Surface(
-            shape = RoundedCornerShape(topStart = 12.dp, topEnd = 12.dp),
+            shape = RoundedCornerShape(topStart = 14.dp, topEnd = 14.dp),
             color = Color(0xFFF5F5F5).copy(alpha = 0.5f)
         ) {
             Column {
@@ -271,7 +271,7 @@ fun PassengerCard(passenger: Passenger) {
         }
 
         Surface(
-            shape = RoundedCornerShape(bottomStart = 12.dp, bottomEnd = 12.dp),
+            shape = RoundedCornerShape(bottomStart = 14.dp, bottomEnd = 14.dp),
             color = Color(0xFF29E892).copy(alpha = 0.1f)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -297,7 +297,7 @@ fun PassengerCard(passenger: Passenger) {
 
                             Text(
                                 text = passenger.pickupPoint,
-                                style = MaterialTheme.typography.bodyMedium,
+                                style = MaterialTheme.typography.bodySmall,
                                 fontWeight = FontWeight.Bold
                             )
                         }
@@ -344,12 +344,12 @@ fun PassengerCard(passenger: Passenger) {
 fun VisualScreen() {
 
     DrivingToPickUpSheet(
-        progress = 0.5f,
+        progress = 0.8f,
         passengers = listOf(
             Passenger(
-                name = "Tony",
+                name = "Tony Gabriel",
                 rating = "4.7",
-                pickupPoint = "Nairobi",
+                pickupPoint = "Ladipo Oluwole Street",
                 isVerified = true
             )
         )

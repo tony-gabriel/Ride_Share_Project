@@ -17,17 +17,19 @@ import androidx.tv.material3.OutlinedButtonDefaults
 fun OutlineButton(
     modifier: Modifier = Modifier,
     backgroundColor: Color = Color.Black,
-    textColor: Color = Color.White,
+    textColor: Color = Color.Black,
     text: String = "",
+    enabled: Boolean = false,
     onClick: () -> Unit = {},
 ) {
 
     OutlinedButton(
         onClick = onClick,
-        border = ButtonDefaults.outlinedButtonBorder.copy(width = 2.dp),
+        border = ButtonDefaults.outlinedButtonBorder.copy(width = 1.dp),
         colors = ButtonDefaults.outlinedButtonColors(
             contentColor = textColor
         ),
+        enabled = enabled,
         modifier = modifier
             .fillMaxWidth()
             .height(50.dp),
