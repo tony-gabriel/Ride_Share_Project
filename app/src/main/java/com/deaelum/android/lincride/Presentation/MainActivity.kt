@@ -58,6 +58,8 @@ import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.MapUiSettings
+import com.google.maps.android.compose.Marker
+import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.rememberCameraPositionState
 
 class MainActivity : ComponentActivity() {
@@ -105,15 +107,21 @@ fun MainScreen(modifier: Modifier = Modifier) {
                     zoomControlsEnabled = false,
                     myLocationButtonEnabled = false,
                 )
-            )
+            ){
+                // Add markers based on state
+                Marker(
+                    state = MarkerState(position = location),
+                    title = "Current Location"
+                )
+            }
 
             FloatingActionButton(
                 onClick = {},
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
                     .padding(16.dp)
-                    .clip(shape = CircleShape)
-                    .background(color = Color.White)
+                    .clip(shape = CircleShape),
+                containerColor = Color.White
             ) {
                 Icon(
                     painter = painterResource(id = R.drawable.ic_location),
@@ -123,7 +131,7 @@ fun MainScreen(modifier: Modifier = Modifier) {
 
             TopActionButton(
                 modifier = Modifier.align(Alignment.TopCenter),
-                rideState = RideState.OfferingRide,
+                rideState = RideState.Initial,
                 onClick = {}
             )
 

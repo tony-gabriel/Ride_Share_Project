@@ -23,6 +23,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProgressIndicatorDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -53,7 +54,7 @@ fun DrivingToPickUpSheet(
         Surface(
             modifier = modifier
                 .fillMaxWidth()
-                .padding(bottom = 80.dp),
+                ,
             color = Color.White,
             shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
             shadowElevation = 8.dp
@@ -61,7 +62,7 @@ fun DrivingToPickUpSheet(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(top =20.dp, start = 20.dp, end = 20.dp)
+                    .padding(20.dp)
             ) {
                 HandleBar(modifier = modifier.align(Alignment.CenterHorizontally))
 
@@ -102,13 +103,15 @@ fun DrivingToPickUpSheet(
 
                 Box(modifier = Modifier.fillMaxWidth()) {
                     LinearProgressIndicator(
-                        progress = progress,
+                        progress = { progress },
                         modifier = Modifier
                             .align(Alignment.CenterStart)
                             .fillMaxWidth()
                             .height(8.dp)
                             .clip(RoundedCornerShape(4.dp)),
-                        color = Color(0xFF2196F3)
+                        color = Color(0xFFF0F0F0),
+                        trackColor = Color(0xFF2196F3),
+                        strokeCap = ProgressIndicatorDefaults.LinearStrokeCap,
                     )
                     Image(
                         painter = painterResource(id = R.drawable.ic_car_h),
@@ -168,7 +171,8 @@ fun DrivingToPickUpSheet(
 
                 FilledButton(
                     text = "Share Ride Info",
-                    modifier = Modifier.align(Alignment.CenterHorizontally)
+                    modifier = Modifier
+                        .align(Alignment.CenterHorizontally)
                         .padding(top = 20.dp, start = 20.dp, end = 20.dp)
                 )
 
@@ -344,7 +348,7 @@ fun PassengerCard(passenger: Passenger) {
 fun VisualScreen() {
 
     DrivingToPickUpSheet(
-        progress = 0.8f,
+        progress = 0.3f,
         passengers = listOf(
             Passenger(
                 name = "Tony Gabriel",
