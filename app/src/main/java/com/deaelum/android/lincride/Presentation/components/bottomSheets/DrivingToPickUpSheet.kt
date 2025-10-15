@@ -46,9 +46,10 @@ import com.deaelum.android.lincride.domain.data.Passenger
 fun DrivingToPickUpSheet(
     modifier: Modifier = Modifier,
     progress: Float,
-    passengers: List<Passenger>
+    passengers: List<Passenger>,
+    estimatedTime: String
 ) {
-    Column {
+    Column(modifier = modifier) {
         EmergencyButton(modifier = Modifier.padding(16.dp))
 
         Surface(
@@ -62,9 +63,9 @@ fun DrivingToPickUpSheet(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(20.dp)
+                    .padding(horizontal = 20.dp)
             ) {
-                HandleBar(modifier = modifier.align(Alignment.CenterHorizontally))
+                HandleBar(modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 10.dp))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -87,7 +88,7 @@ fun DrivingToPickUpSheet(
                             modifier = Modifier.padding(start = 10.dp)
                         )
                         Text(
-                            text = "4 min away",
+                            text = estimatedTime,
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.padding(
                                 end = 10.dp,
@@ -138,7 +139,7 @@ fun DrivingToPickUpSheet(
                 ) {
                     Text("Available \nseats", style = MaterialTheme.typography.bodySmall)
                     Text(
-                        "2",
+                        "${passengers.size}",
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Bold
                     )
@@ -175,6 +176,8 @@ fun DrivingToPickUpSheet(
                         .align(Alignment.CenterHorizontally)
                         .padding(top = 20.dp, start = 20.dp, end = 20.dp)
                 )
+
+                Spacer(modifier = Modifier.height(8.dp))
 
             }
         }
@@ -356,7 +359,8 @@ fun VisualScreen() {
                 pickupPoint = "Ladipo Oluwole Street",
                 isVerified = true
             )
-        )
+        ),
+        estimatedTime = "4 mins away"
     )
 
 }

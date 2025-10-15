@@ -47,9 +47,15 @@ import com.deaelum.android.lincride.R
 import com.deaelum.android.lincride.domain.data.Passenger
 
 @Composable
-fun PickUpConfirmationSheet(passenger: Passenger?, onPickedUp: () -> Unit = {}) {
+fun PickUpConfirmationSheet(
+    modifier: Modifier = Modifier,
+    passenger: Passenger?,
+    onPickedUp: () -> Unit = {},
+    onDeclined: () -> Unit = {},
+    passengers: List<Passenger>
+) {
 
-    Column {
+    Column(modifier = modifier) {
         EmergencyButton(modifier = Modifier.padding(16.dp))
 
         Surface(
@@ -63,135 +69,147 @@ fun PickUpConfirmationSheet(passenger: Passenger?, onPickedUp: () -> Unit = {}) 
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(20.dp)
+                    .padding(horizontal = 20.dp)
             ) {
 
-                HandleBar(modifier = Modifier.align(Alignment.CenterHorizontally))
-
-                Spacer(modifier = Modifier.height(20.dp))
+                HandleBar(modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 10.dp))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(text = "Rider is arriving...",
-                        style = MaterialTheme.typography.titleMedium,)
+                    Text(
+                        text = "Rider is arriving...",
+                        style = MaterialTheme.typography.titleMedium,
+                    )
 
                     Column(horizontalAlignment = Alignment.End) {
-                        Text("04:45", style = MaterialTheme.typography.titleMedium,)
-                        Text("Waiting time",
+                        Text("04:45", style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            "Waiting time",
                             style = MaterialTheme.typography.bodySmall,
-                            fontWeight = FontWeight.Light)
+                            fontWeight = FontWeight.Light
+                        )
                     }
                 }
 
-                Spacer(modifier = Modifier.height(20.dp))
-
                 passenger?.let {
-                    PassengerCard2(passenger = it)
+                    PassengerCard2(passenger = it, onPickedUp = onPickedUp, onDeclined = onDeclined, passengers = passengers)
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                OutlineButton(text = "Share Ride Info",)
+                OutlineButton(text = "Share Ride Info")
+
+                Spacer(modifier = Modifier.height(8.dp))
 
 
             }
 
         }
 
-        
+
     }
 
 }
 
 
 @Composable
-fun PassengerCard2(passenger: Passenger?) {
+fun PassengerCard2(
+    passenger: Passenger?,
+    onPickedUp: () -> Unit = {},
+    onDeclined: () -> Unit = {},
+    passengers: List<Passenger>
+) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
     ) {
-            Column {
-                Text(
-                    text = "To Pick up",
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(10.dp)
+        Column {
+            Text(
+                text = "To Pick up",
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(10.dp)
+            )
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(start = 16.dp, bottom = 16.dp, end = 16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+
+                Image(
+                    painter = painterResource(id = R.drawable.img_avatar),
+                    contentDescription = "avatar",
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
                 )
 
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 16.dp, bottom = 16.dp, end = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+                Spacer(modifier = Modifier.width(12.dp))
 
-                    Image(
-                        painter = painterResource(id = R.drawable.img_avatar),
-                        contentDescription = "avatar",
-                        modifier = Modifier
-                            .size(48.dp)
-                            .clip(CircleShape)
-                    )
-
-                    Spacer(modifier = Modifier.width(12.dp))
-
-                    Column(modifier = Modifier.weight(1f)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            passenger?.name?.let { Text(it, style = MaterialTheme.typography.titleSmall) }
-
-                            if (passenger?.isVerified == true) {
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Image(
-                                    painter = painterResource(id = R.drawable.ic_verify),
-                                    contentDescription = "Verified",
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
+                Column(modifier = Modifier.weight(1f)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        passenger?.name?.let {
+                            Text(
+                                it,
+                                style = MaterialTheme.typography.titleSmall
+                            )
                         }
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                imageVector = Icons.Default.Star,
-                                contentDescription = null,
-                                tint = Color(0xFFFFA000),
+
+                        if (passenger?.isVerified == true) {
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Image(
+                                painter = painterResource(id = R.drawable.ic_verify),
+                                contentDescription = "Verified",
                                 modifier = Modifier.size(16.dp)
                             )
-
-                            Spacer(modifier = Modifier.width(4.dp))
-
-                            passenger?.rating?.let {
-                                Text(
-                                    it,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    fontStyle = FontStyle.Italic,
-                                    fontWeight = FontWeight.Light
-                                )
-                            }
                         }
                     }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            imageVector = Icons.Default.Star,
+                            contentDescription = null,
+                            tint = Color(0xFFFFA000),
+                            modifier = Modifier.size(16.dp)
+                        )
 
-                    Column(
-                        modifier = Modifier.weight(1f),
-                        horizontalAlignment = Alignment.End
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            IconButton(onClick = { }) {
-                                Image(
-                                    painter = painterResource(id = R.drawable.ic_msg),
-                                    contentDescription = "Message",
-                                    modifier = Modifier.size(48.dp)
-                                )
-                            }
-                            IconButton(onClick = { }) {
-                                Icon(Icons.Default.Phone, contentDescription = "Call")
-                            }
+                        Spacer(modifier = Modifier.width(4.dp))
+
+                        passenger?.rating?.let {
+                            Text(
+                                it,
+                                style = MaterialTheme.typography.bodySmall,
+                                fontStyle = FontStyle.Italic,
+                                fontWeight = FontWeight.Light
+                            )
                         }
                     }
                 }
 
+                Column(
+                    modifier = Modifier.weight(1f),
+                    horizontalAlignment = Alignment.End
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = { }) {
+                            Image(
+                                painter = painterResource(id = R.drawable.ic_msg),
+                                contentDescription = "Message",
+                                modifier = Modifier.size(48.dp)
+                            )
+                        }
+                        IconButton(onClick = { }) {
+                            Icon(Icons.Default.Phone, contentDescription = "Call")
+                        }
+                    }
+                }
             }
+
+        }
 
         Box(
             modifier = Modifier
@@ -230,8 +248,8 @@ fun PassengerCard2(passenger: Passenger?) {
 
         SwipeActionButton(
             modifier = Modifier.fillMaxWidth(),
-            onAccept = {},
-            onDecline = {},
+            onAccept = onPickedUp,
+            onDecline = onDeclined,
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -243,7 +261,7 @@ fun PassengerCard2(passenger: Passenger?) {
         ) {
             Text("Available \nseats", style = MaterialTheme.typography.bodySmall)
             Text(
-                "1",
+                "${passengers.size}",
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold
             )
@@ -277,7 +295,6 @@ fun PassengerCard2(passenger: Passenger?) {
 }
 
 
-
 @Preview(showBackground = true)
 @Composable
 fun VisualScreen(modifier: Modifier = Modifier) {
@@ -287,6 +304,14 @@ fun VisualScreen(modifier: Modifier = Modifier) {
             rating = "4.7",
             pickupPoint = "Ladipo Oluwole Street",
             isVerified = true
+        ),
+        passengers = listOf(
+            Passenger(
+                name = "Nneka Chukwu",
+                rating = "4.7",
+                pickupPoint = "Ladipo Oluwole Street",
+                isVerified = true
+            )
         )
     )
 

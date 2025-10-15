@@ -131,7 +131,7 @@ fun SwipeActionButton(
             modifier = Modifier
                 .height(56.dp)
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp),
+                .padding(horizontal = 4.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {

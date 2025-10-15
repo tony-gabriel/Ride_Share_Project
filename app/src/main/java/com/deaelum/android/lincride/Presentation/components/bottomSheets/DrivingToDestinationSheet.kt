@@ -46,7 +46,7 @@ fun DrivingToDestinationSheet(
     progress: Float,
     passengers: List<Passenger>
 ) {
-    Column {
+    Column(modifier = modifier) {
         EmergencyButton(modifier = Modifier.padding(16.dp))
 
         Surface(
@@ -60,12 +60,11 @@ fun DrivingToDestinationSheet(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(20.dp)
+                    .padding(horizontal = 20.dp)
             ) {
 
-                HandleBar(modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 20.dp))
+                HandleBar(modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 10.dp))
 
-                Spacer(modifier = Modifier.height(20.dp))
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -121,7 +120,7 @@ fun DrivingToDestinationSheet(
                     )
                 }
 
-                Spacer(modifier = Modifier.height(20.dp))
+                Spacer(modifier = Modifier.height(8.dp))
 
                 RoutePoint(
                     icon = R.drawable.ic_route_start,
@@ -134,7 +133,7 @@ fun DrivingToDestinationSheet(
                 RoutePoint(
                     icon = R.drawable.img_avatar_2,
                     label = "Drop-off 1",
-                    address = "Community Road",
+                    address = passengers[0].pickupPoint,
                     iconColor = Color(0xFF60B527),
                     trailColor = Color(0xFFD27B0D),
                     showAvatar = true,
@@ -144,7 +143,7 @@ fun DrivingToDestinationSheet(
                 RoutePoint(
                     icon = R.drawable.img_avatar_2,
                     label = "Drop-off 2",
-                    address = "Community Road",
+                    address = passengers[1].pickupPoint,
                     iconColor = Color(0xFFD27B0D),
                     trailColor = Color.Gray,
                     showAvatar = true,
@@ -167,7 +166,7 @@ fun DrivingToDestinationSheet(
                 ) {
                     Text("Available \nseats", style = MaterialTheme.typography.bodySmall)
                     Text(
-                        "1",
+                        "${passengers.size}",
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Bold
                     )
@@ -201,6 +200,8 @@ fun DrivingToDestinationSheet(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 OutlineButton(text = "Share Ride Info")
+
+                Spacer(modifier = Modifier.height(8.dp))
 
 
             }

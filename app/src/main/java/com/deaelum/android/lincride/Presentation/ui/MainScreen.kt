@@ -1,9 +1,6 @@
-package com.deaelum.android.lincride.Presentation
+package com.deaelum.android.lincride.Presentation.ui
 
-import android.os.Bundle
-import androidx.activity.ComponentActivity
-import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
+import android.util.Log
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -22,8 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AirplaneTicket
-import androidx.compose.material.icons.filled.Campaign
+import androidx.compose.material.icons.filled.DirectionsCar
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +31,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -49,49 +47,53 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.deaelum.android.lincride.Presentation.components.bottomSheets.DrivingToDestinationSheet
+import com.deaelum.android.lincride.Presentation.components.bottomSheets.DrivingToPickUpSheet
+import com.deaelum.android.lincride.Presentation.components.bottomSheets.PickUpConfirmationSheet
 import com.deaelum.android.lincride.Presentation.components.reuseables.HandleBar
+import com.deaelum.android.lincride.Presentation.components.reuseables.LoadingDialog
 import com.deaelum.android.lincride.Presentation.components.reuseables.TopActionButton
+import com.deaelum.android.lincride.Presentation.viewModel.RideViewModel
 import com.deaelum.android.lincride.R
-import com.deaelum.android.lincride.domain.data.RideState
-import com.deaelum.android.lincride.ui.theme.LincRideTheme
+import com.deaelum.android.lincride.domain.model.RideEvent
+import com.deaelum.android.lincride.domain.model.RideState
+import com.deaelum.android.lincride.domain.model.RouteCoordinates
+import com.google.android.gms.maps.CameraUpdateFactory
+import com.google.android.gms.maps.model.BitmapDescriptorFactory
 import com.google.android.gms.maps.model.CameraPosition
 import com.google.android.gms.maps.model.LatLng
+import com.google.maps.android.compose.CameraPositionState
 import com.google.maps.android.compose.GoogleMap
 import com.google.maps.android.compose.MapUiSettings
 import com.google.maps.android.compose.Marker
 import com.google.maps.android.compose.MarkerState
 import com.google.maps.android.compose.rememberCameraPositionState
 
-class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
-        setContent {
-            LincRideTheme {
-                MainScreen()
-
-            }
-        }
-    }
-}
-
-
 @Composable
-fun MainScreen(modifier: Modifier = Modifier) {
+fun MainScreen(viewModel: RideViewModel = hiltViewModel()) {
     var selectedTab by remember { mutableIntStateOf(0) }
     var destination by remember { mutableStateOf("") }
 
-    val location = LatLng(6.5244, 3.3792)
-    val positionState = rememberCameraPositionState {
-        position = CameraPosition.fromLatLngZoom(location, 16.5f)
+    val rideState by viewModel.rideState.collectAsState()
+    val passengers by viewModel.passengers.collectAsStateWithLifecycle()
+    val isMapLoaded by viewModel.isMapLoaded.collectAsState()
+
+    LaunchedEffect(Unit) {
+        viewModel.handleEvent(RideEvent.AppLoad)
     }
+
+
 
     Scaffold(
         bottomBar = {
-            BottomNavBar(
-                selectedTab = selectedTab,
-                onTabSelected = { selectedTab = it }
-            )
+            if (rideState is RideState.Initial) {
+                BottomNavBar(
+                    selectedTab = selectedTab,
+                    onTabSelected = { selectedTab = it }
+                )
+            }
         }
     ) { innerPadding ->
         Box(
@@ -100,19 +102,14 @@ fun MainScreen(modifier: Modifier = Modifier) {
                 .padding(innerPadding)
         ) {
 
-            GoogleMap(
-                modifier = Modifier.fillMaxSize(),
-                cameraPositionState = positionState,
-                uiSettings = MapUiSettings(
-                    zoomControlsEnabled = false,
-                    myLocationButtonEnabled = false,
-                )
-            ){
-                // Add markers based on state
-                Marker(
-                    state = MarkerState(position = location),
-                    title = "Current Location"
-                )
+            MapViewLayout(
+                rideState = rideState,
+                onMapLoaded = { viewModel.onMapLoaded() },
+                onMapError = { viewModel.onMapError(it) }
+            )
+
+            if (!isMapLoaded) {
+                LoadingDialog()
             }
 
             FloatingActionButton(
@@ -131,15 +128,66 @@ fun MainScreen(modifier: Modifier = Modifier) {
 
             TopActionButton(
                 modifier = Modifier.align(Alignment.TopCenter),
-                rideState = RideState.Initial,
+                rideState = rideState,
                 onClick = {}
             )
 
-            BottomSheet(
-                destinationText = destination,
-                onDestinationChange = { destination = it },
-                modifier = Modifier.align(Alignment.BottomCenter)
-            )
+            // Bottom Sheets based on state
+            when (val state = rideState) {
+                is RideState.Initial -> {
+                    BottomSheet(
+                        destinationText = destination,
+                        onDestinationChange = { destination = it },
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                        onOfferRideClicked = { viewModel.handleEvent(RideEvent.OfferRideClicked) }
+                    )
+                }
+
+                is RideState.OfferingRide -> {
+                    viewModel.handleEvent(RideEvent.OfferRideClicked)
+                }
+
+                is RideState.DrivingToPickup -> {
+                    DrivingToPickUpSheet(
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                        progress = state.progress,
+                        passengers = passengers,
+                        estimatedTime = state.estimatedTime
+                    )
+                }
+
+                is RideState.AtPickup -> {
+                    PickUpConfirmationSheet(
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                        passenger = passengers.firstOrNull(),
+                        onPickedUp = {
+                            viewModel.handleEvent(RideEvent.PickupConfirmed)
+                        },
+                        onDeclined = { viewModel.handleEvent(RideEvent.AppLoad) },
+                        passengers = passengers
+                    )
+                }
+
+                is RideState.DrivingToDestination -> {
+                    DrivingToDestinationSheet(
+                        modifier = Modifier.align(Alignment.BottomCenter),
+                        progress = state.progress,
+                        passengers = passengers,
+                        //estimatedTime = state.estimatedTime
+                    )
+                }
+
+                is RideState.TripEnded -> {
+                    TripEndedScreen(
+                        earnings = state.earnings,
+                        onNewTrip = {
+                            viewModel.handleEvent(RideEvent.TripCompleted)
+                        }
+                    )
+                }
+
+                is RideState.Error -> {}
+            }
 
         }
     }
@@ -147,12 +195,105 @@ fun MainScreen(modifier: Modifier = Modifier) {
 
 }
 
+
+@Composable
+fun MapViewLayout(
+    modifier: Modifier = Modifier,
+    rideState: RideState,
+    onMapLoaded: () -> Unit,
+    onMapError: (String) -> Unit
+) {
+
+    var location = RouteCoordinates.startLocation
+    val positionState = rememberCameraPositionState {
+        position = CameraPosition.fromLatLngZoom(location, 16f)
+    }
+
+    LaunchedEffect(rideState) {
+        when (rideState) {
+            is RideState.DrivingToPickup -> {
+                location = rideState.currentLocation
+                positionState.animate(
+                    CameraUpdateFactory.newLatLng(location)
+                )
+            }
+
+            is RideState.DrivingToDestination -> {
+                location = rideState.currentLocation
+                positionState.animate(
+                    CameraUpdateFactory.newLatLng(location)
+                )
+            }
+
+            else -> {
+                if (rideState is RideState.Initial) {
+                    location = RouteCoordinates.startLocation
+                    positionState.animate(
+                        CameraUpdateFactory.newLatLng(location)
+                    )
+                }
+            }
+        }
+
+    }
+
+
+    GoogleMap(
+        modifier = Modifier.fillMaxSize(),
+        cameraPositionState = positionState,
+        uiSettings = MapUiSettings(
+            zoomControlsEnabled = false,
+            myLocationButtonEnabled = false,
+        ),
+        onMapLoaded = onMapLoaded
+    ) {
+        when (rideState) {
+            is RideState.DrivingToPickup -> {
+                Marker(
+                    state = MarkerState(position = rideState.currentLocation),
+                    title = "Current Location",
+                )
+                Marker(
+                    state = MarkerState(position = rideState.pickupLocation),
+                    title = "Pickup Location"
+                )
+            }
+
+            is RideState.DrivingToDestination -> {
+                Marker(
+                    state = MarkerState(position = rideState.currentLocation),
+                    title = "Current Location"
+                )
+                Marker(
+                    state = MarkerState(position = rideState.destinationLocation),
+                    title = "Destination"
+                )
+            }
+
+            else -> {
+                var title = "Current Location"
+                if (rideState is RideState.AtPickup) {
+                    location = RouteCoordinates.pickupLocation
+                    title = "Pickup Location"
+                } else {
+                    location = RouteCoordinates.startLocation
+                }
+                Marker(
+                    state = MarkerState(position = location),
+                    title = title
+                )
+            }
+        }
+    }
+}
+
+
 @Composable
 fun BottomSheet(
     modifier: Modifier = Modifier,
     destinationText: String,
     onDestinationChange: (String) -> Unit,
-    onConfirmDestination: () -> Unit = {}
+    onOfferRideClicked: () -> Unit = {}
 ) {
     Column(modifier = modifier) {
         Surface(
@@ -224,6 +365,7 @@ fun BottomSheet(
                         icon = R.drawable.img_2,
                         text = "Offer Ride",
                         subText = "Share your seat",
+                        onClick = onOfferRideClicked
                     )
                 }
 
@@ -271,7 +413,7 @@ fun QuickActionButton(
         modifier = modifier
             .height(60.dp)
             .clip(shape = RoundedCornerShape(16.dp))
-            .clickable { onClick }
+            .clickable { onClick() }
             .background(color = color)
             .padding(8.dp),
         verticalAlignment = Alignment.CenterVertically
